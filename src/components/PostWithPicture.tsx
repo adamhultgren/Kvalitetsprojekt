@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { PostMenuButton } from '@/components/PostMenuButton';
 import { colors } from '@/constants/colors';
 import type { PicturePost } from '@/types/posts';
 
@@ -21,6 +22,7 @@ export function PostWithPicture({ post }: Props) {
           <Text style={styles.organizationName}>{post.organizationName}</Text>
           <Text style={styles.publishedDate}>{post.date}</Text>
         </View>
+        <PostMenuButton />
       </View>
       <Text style={styles.text}>{post.text}</Text>
       <Image source={{ uri: post.imageUrl }} style={styles.image} resizeMode="cover" />

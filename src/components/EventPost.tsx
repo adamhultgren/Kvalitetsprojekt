@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { PostMenuButton } from '@/components/PostMenuButton';
 import { colors } from '@/constants/colors';
 import type { EventPost } from '@/types/posts';
 
@@ -21,6 +22,7 @@ export function EventCard({ post }: Props) {
           <Text style={styles.organizationName}>{post.organizationName}</Text>
           <Text style={styles.publishedDate}>{post.date}</Text>
         </View>
+        <PostMenuButton />
       </View>
       <Text style={styles.text}>{post.text}</Text>
       <View style={styles.metaRow}>
