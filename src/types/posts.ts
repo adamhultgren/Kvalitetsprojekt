@@ -1,6 +1,7 @@
 export type PostBase = {
   id: string;
-  date: string;
+  // ISO 8601 timestamp, e.g. "2026-11-03T12:00:00.000Z"
+  publishedAt: string;
   authorName: string;
   organizationName: string;
   authorAvatarUrl: string | null;

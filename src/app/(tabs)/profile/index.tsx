@@ -14,6 +14,9 @@ const PLACEHOLDER_PROFILE: Profile = {
   bannerUrl: null,
 };
 
+// Placeholder för att kunna testa tidsstämplarna. Tas bort när vi hämtar från databasen
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
+
 // Placeholder. Ersätt med funktion som hämtar från databasen sen
 const PLACEHOLDER_POSTS: Post[] = [
   {
@@ -23,7 +26,7 @@ const PLACEHOLDER_POSTS: Post[] = [
     organizationName: 'Ensamhetsföreningen',
     authorAvatarUrl: null,
     text: 'Jag vill ha sällskap, kom och säg hej',
-    date: '03 Nov. 2026',
+    publishedAt: minutesAgo(5),
   },
 
   {
@@ -33,7 +36,7 @@ const PLACEHOLDER_POSTS: Post[] = [
     organizationName: 'Ensamhetsföreningen',
     authorAvatarUrl: null,
     text: 'Snälla det är inte försent än',
-    date: '03 Nov. 2026',
+    publishedAt: minutesAgo(3 * 24 * 60),
     time: '12:00 - 16:00',
     eventDate: '12 Januari',
     location: 'Plats',
