@@ -1,36 +1,30 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { colors } from '@/constants/colors';
-import type { SearchEntry } from '@/types/search';
 
 type Props = {
-  entry: SearchEntry;
-  onRemove?: () => void;
+  title: string;
+  subtitle?: string | null;
+  subtitleColor?: string | null;
+  imageUrl?: string | null;
+  onPress?: () => void;
 };
 
-export function SearchResultRow({ entry, onRemove }: Props) {
+export function SearchResultRow({ title, subtitle, subtitleColor, imageUrl, onPress }: Props) {
   return (
-    <Pressable style={styles.row}>
-      {entry.avatarUrl ? (
-        <Image source={{ uri: entry.avatarUrl }} style={styles.avatar} />
+    <Pressable style={styles.row} onPress={onPress}>
+      {imageUrl ? (
+        <Image source={{ uri: imageUrl }} style={styles.avatar} />
       ) : (
         <View style={[styles.avatar, styles.avatarPlaceholder]} />
       )}
       <View style={styles.textColumn}>
-        <Text style={styles.name}>{entry.name}</Text>
-        <Text style={[styles.organization, { color: entry.organizationColor }]}>
-          {entry.organizationName}
-        </Text>
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? (
+          <Text style={[styles.subtitle, { color: subtitleColor ?? colors.dämpadText }]}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
-      {onRemove && (
-        <Pressable onPress={onRemove} hitSlop={12}>
-          <SymbolView
-            name={{ ios: 'xmark', android: 'close', web: 'close' }}
-            size={20}
-            tintColor={colors.supersvart}
-          />
-        </Pressable>
-      )}
     </Pressable>
   );
 }
@@ -58,11 +52,11 @@ const styles = StyleSheet.create({
   textColumn: {
     flex: 1,
   },
-  name: {
+  title: {
     fontSize: 17,
     color: colors.supersvart,
   },
-  organization: {
+  subtitle: {
     fontSize: 17,
   },
 });
