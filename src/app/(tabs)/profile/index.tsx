@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
@@ -43,9 +45,20 @@ const PLACEHOLDER_POSTS: Post[] = [
   },
 ];
 
+type ProfileTab = 'posts' | 'events';
+
+const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
+  { key: 'posts', label: 'Inlägg' },
+  { key: 'events', label: 'Kommande event' },
+];
+
 export default function ProfileScreen() {
   const profile = PLACEHOLDER_PROFILE;
-  const posts = PLACEHOLDER_POSTS;
+  const [activeTab, setActiveTab] = useState<ProfileTab>('posts');
+  const posts =
+    activeTab === 'events'
+      ? PLACEHOLDER_POSTS.filter((post) => post.type === 'event')
+      : PLACEHOLDER_POSTS;
 
   return (
     <ScrollView
@@ -102,12 +115,31 @@ export default function ProfileScreen() {
       </View>
       <View style={styles.divider} />
       <View style={styles.tabHeader}>
-        <Text style={styles.tabTitle}>Inlägg</Text>
-      </View>
-      <View style={styles.postsHeader}>
-        <Text style={styles.postsTitle}>Senaste inlägg</Text>
+        <View style={styles.tabRow}>
+          {PROFILE_TABS.map((tab) => {
+            const isActive = tab.key === activeTab;
+            return (
+              <Pressable
+                key={tab.key}
+                onPress={() => setActiveTab(tab.key)}
+                style={[styles.tab, isActive && styles.tabActive]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+              >
+                <Text style={[styles.tabTitle, isActive && styles.tabTitleActive]}>
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
         {/*Implementera filtrering, tack <3 */}
-        <Pressable style={styles.filterButton}>
+        <Pressable style={styles.filterButton} accessibilityRole="button">
+          <SymbolView
+            name={{ ios: 'slider.horizontal.3', android: 'tune', web: 'tune' }}
+            size={20}
+            tintColor={colors.jättevit}
+          />
           <Text style={styles.filterText}>Filtrera</Text>
         </Pressable>
       </View>
@@ -195,7 +227,7 @@ const styles = StyleSheet.create({
   },
   contactButton: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.bakgrundsgrå,
+    backgroundColor: colors.accentfärg,
     borderRadius: 24,
     paddingHorizontal: 28,
     paddingVertical: 14,
@@ -203,45 +235,53 @@ const styles = StyleSheet.create({
   },
   contactButtonText: {
     fontSize: 20,
+    color: colors.jättevit,
   },
   divider: {
     height: 24,
   },
   tabHeader: {
-    backgroundColor: colors.jättevit,
-    paddingHorizontal: 24,
-    paddingTop: 24,
-  },
-  tabTitle: {
-    alignSelf: 'flex-start',
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.apples_tråkiga_standardblå,
-    paddingBottom: 4,
-    borderBottomWidth: 3,
-    borderBottomColor: colors.apples_tråkiga_standardblå,
-  },
-  postsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: colors.jättevit,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingHorizontal: 24,
+    paddingTop: 16,
   },
-  postsTitle: {
+  tabRow: {
+    flexDirection: 'row',
+    gap: 24,
+  },
+  tab: {
+    paddingHorizontal: 8,
+    paddingTop: 4,
+    paddingBottom: 8,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+  },
+  tabActive: {
+    borderBottomColor: colors.accentfärg,
+  },
+  tabTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#333',
+    color: colors.inaktivText,
+  },
+  tabTitleActive: {
+    color: colors.accentfärg,
   },
   filterButton: {
-    backgroundColor: colors.bakgrundsgrå,
-    borderRadius: 16,
-    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.accentfärg,
+    borderRadius: 20,
+    paddingHorizontal: 14,
     paddingVertical: 8,
+    marginBottom: 6,
   },
   filterText: {
     fontSize: 16,
-    color: colors.supersvart,
+    color: colors.jättevit,
   },
 });

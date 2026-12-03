@@ -4,4 +4,6 @@ export const colors = {
   jättevit: '#FFFFFF',
   supersvart: '#000000',
   dämpadText: '#555555',
+  accentfärg: '#00C3D0',
+  inaktivText: '#A6A6A6',
 };
