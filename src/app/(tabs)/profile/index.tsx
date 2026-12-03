@@ -3,6 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
+import { GlassCircle } from '@/components/GlassCircle';
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
 import { getInterests, getProfile } from '@/services/profile';
@@ -85,11 +86,13 @@ export default function ProfileScreen() {
           resizeMode="cover"
         />
         <Pressable style={styles.settingsButton}>
-          <SymbolView
-            name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
-            size={22}
-            tintColor={colors.jättevit}
-          />
+          <GlassCircle size={40} isInteractive>
+            <SymbolView
+              name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
+              size={22}
+              tintColor={colors.jättevit}
+            />
+          </GlassCircle>
         </Pressable>
         <View style={[styles.avatar, styles.avatarPlaceholder]}>
           {profile.avatarUrl && (
@@ -160,12 +163,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 48,
     right: 24,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   avatar: {
     position: 'absolute',
