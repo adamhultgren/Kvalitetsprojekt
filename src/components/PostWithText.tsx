@@ -22,9 +22,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     marginBottom: 12,
+    borderRadius: 15,
   },
   text: {
-    fontSize: 16,
+    fontSize: 14,
     marginTop: 8,
   },
 });

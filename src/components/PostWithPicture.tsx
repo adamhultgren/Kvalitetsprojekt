@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   text: {
-    fontSize: 16,
+    fontSize: 14,
     marginTop: 8,
   },
   image: {
