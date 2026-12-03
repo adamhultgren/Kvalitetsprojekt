@@ -2,12 +2,14 @@ import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '@/services/supabase';
 
-export async function changeAvatar(): Promise<string | null> {
+async function changeProfileImage(
+  column: 'avatar_url' | 'banner_url',
+  options: ImagePicker.ImagePickerOptions,
+): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
-    aspect: [1, 1],
     quality: 0.7,
+    ...options,
   });
   if (result.canceled) return null;
 
@@ -29,7 +31,7 @@ export async function changeAvatar(): Promise<string | null> {
 
   const { error: updateError } = await supabase
     .from('profiles')
-    .update({ avatar_url: data.publicUrl })
+    .update({ [column]: data.publicUrl })
     .eq('id', auth.user.id)
     .select()
     .single();
@@ -37,3 +39,8 @@ export async function changeAvatar(): Promise<string | null> {
 
   return data.publicUrl;
 }
+
+export const changeAvatar = () =>
+  changeProfileImage('avatar_url', { allowsEditing: true, aspect: [1, 1] });
+
+export const changeBanner = () => changeProfileImage('banner_url', {});
