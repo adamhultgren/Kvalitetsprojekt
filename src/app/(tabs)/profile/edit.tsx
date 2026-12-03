@@ -3,6 +3,7 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
+import { GlassCircle } from '@/components/GlassCircle';
 import { SettingsRow } from '@/components/SettingsRow';
 import { colors } from '@/constants/colors';
 import { getCurrentUser } from '@/services/account';
@@ -70,13 +71,13 @@ export default function EditProfileScreen() {
             style={styles.banner}
             resizeMode="cover"
           />
-          <View style={styles.bannerButton}>
+          <GlassCircle size={36} style={styles.bannerButton}>
             <SymbolView
               name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
               size={20}
               tintColor={colors.jättevit}
             />
-          </View>
+          </GlassCircle>
         </Pressable>
 
         <Pressable style={styles.avatarSection} onPress={() => handleChangeImage(changeAvatar)}>
@@ -85,13 +86,13 @@ export default function EditProfileScreen() {
               <Image source={{ uri: profile.avatarUrl }} style={styles.avatar} />
             )}
           </View>
-          <View style={styles.avatarBadge}>
+          <GlassCircle size={36} style={styles.avatarBadge}>
             <SymbolView
               name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
               size={20}
               tintColor={colors.jättevit}
             />
-          </View>
+          </GlassCircle>
         </Pressable>
 
         <View style={styles.rows}>
@@ -138,12 +139,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 22,
     bottom: 8,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
   },
   avatarSection: {
     alignSelf: 'center',
@@ -161,12 +156,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     bottom: 0,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   avatarText: {
     fontSize: 15,
