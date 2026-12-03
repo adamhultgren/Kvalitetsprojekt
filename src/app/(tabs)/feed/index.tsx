@@ -40,7 +40,7 @@ const PLACEHOLDER_POSTS: Post[] = [
     time: '12:00 - 16:00',
     eventDate: '12 Januari',
     location: 'Biblioteket',
-    image: require('@/assets/images/avatar.png'),
+    image: require('@/assets/images/banner_placeholder.png'),
     publishedAt: minutesAgo(10),
   },
 ];
