@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassCircle } from '@/components/GlassCircle';
 import { PostRenderer } from '@/components/PostRenderer';
@@ -58,7 +59,6 @@ const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
 ];
 
 export default function ProfileScreen() {
-  const profile = PLACEHOLDER_PROFILE;
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<ProfileTab>('posts');
   const posts =
