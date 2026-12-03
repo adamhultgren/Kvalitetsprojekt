@@ -1,17 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
-import { changeAvatar } from '@/services/avatar';
-import { getAvatarUrl, getInterests, getName } from '@/services/profile';
+import { getInterests, getProfile } from '@/services/profile';
 import { supabase } from '@/services/supabase';
 import type { Post } from '@/types/posts';
 import type { Profile } from '@/types/profile';
 
-// Placeholder. Ersätt med funktion som hämtar från databasen sen
-const PLACEHOLDER_PROFILE: Omit<Profile, 'name' | 'interests' | 'avatarUrl'> = {
-  bio: ['Min bio, android användare osv..'],
+const EMPTY_PROFILE: Omit<Profile, 'interests'> = {
+  name: null,
+  bio: null,
+  avatarUrl: null,
   bannerUrl: null,
 };
 
@@ -45,11 +47,9 @@ const PLACEHOLDER_POSTS: Post[] = [
 ];
 
 export default function ProfileScreen() {
-  const profile = PLACEHOLDER_PROFILE;
   const posts = PLACEHOLDER_POSTS;
   const [userId, setUserId] = useState<string | null>(null);
-  const [name, setName] = useState<string | null>(null);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [interests, setInterests] = useState<string[]>([]);
 
   useEffect(() => {
@@ -59,23 +59,14 @@ export default function ProfileScreen() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!userId) return;
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) return;
 
-    getAvatarUrl(userId).then(setAvatarUrl).catch(console.error);
-    getInterests(userId).then(setInterests).catch(console.error);
-    getName(userId).then(setName).catch(console.error);
-  }, [userId]);
-
-  const handleChangeAvatar = async () => {
-    try {
-      const url = await changeAvatar();
-      if (url) setAvatarUrl(url);
-    } catch (error) {
-      console.error(error);
-      Alert.alert('Det gick inte att byta bild');
-    }
-  };
+      getProfile(userId).then(setProfile).catch(console.error);
+      getInterests(userId).then(setInterests).catch(console.error);
+    }, [userId]),
+  );
 
   return (
     <ScrollView
@@ -84,7 +75,6 @@ export default function ProfileScreen() {
       contentInsetAdjustmentBehavior="automatic"
     >
       <View style={styles.header}>
-        {/* Hämta från databasen sen. Placeholder nu */}
         <Image
           source={
             profile.bannerUrl
@@ -94,27 +84,23 @@ export default function ProfileScreen() {
           style={styles.banner}
           resizeMode="cover"
         />
-        <Pressable style={styles.settingsButton} accessibilityLabel="Inställningar">
-          <Text style={styles.settingsIcon}></Text>
+        <Pressable style={styles.settingsButton}>
+          <SymbolView
+            name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
+            size={22}
+            tintColor={colors.jättevit}
+          />
         </Pressable>
-        <Pressable
-          style={[styles.avatar, styles.avatarPlaceholder]}
-          onPress={handleChangeAvatar}
-          accessibilityLabel="Byt profilbild"
-        >
-          {avatarUrl && <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />}
-        </Pressable>
+        <View style={[styles.avatar, styles.avatarPlaceholder]}>
+          {profile.avatarUrl && (
+            <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} />
+          )}
+        </View>
       </View>
       <View style={styles.infoSection}>
-        <Text style={styles.name}>{name}</Text>
+        <Text style={styles.name}>{profile.name}</Text>
 
-        <View style={styles.bio}>
-          {profile.bio.map((line) => (
-            <Text key={line} style={styles.bioLine}>
-              {line}
-            </Text>
-          ))}
-        </View>
+        {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
 
         <Text style={styles.interestsTitle}>Intressen</Text>
         <View style={styles.chipRow}>
@@ -125,9 +111,14 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        <Pressable style={styles.contactButton}>
-          <Text style={styles.contactButtonText}>Skapa kontakt</Text>
-        </Pressable>
+        <View style={styles.buttonRow}>
+          <Pressable style={styles.contactButton}>
+            <Text style={styles.contactButtonText}>Skapa kontakt</Text>
+          </Pressable>
+          <Pressable style={styles.contactButton} onPress={() => router.push('/profile/edit')}>
+            <Text style={styles.contactButtonText}>Redigera</Text>
+          </Pressable>
+        </View>
       </View>
       <View style={styles.divider} />
       <View style={styles.tabHeader}>
@@ -169,9 +160,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 48,
     right: 24,
-  },
-  settingsIcon: {
-    fontSize: 28,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   avatar: {
     position: 'absolute',
@@ -202,10 +196,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   bio: {
-    marginTop: 8,
-  },
-  bioLine: {
     fontSize: 16,
+    marginTop: 8,
   },
   interestsTitle: {
     fontSize: 18,
@@ -226,6 +218,11 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 18,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
   },
   contactButton: {
     alignSelf: 'flex-start',
