@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
@@ -45,6 +46,9 @@ const PLACEHOLDER_POSTS: Post[] = [
   },
 ];
 
+// Banner height below the status bar. The status bar height is added on top
+const BANNER_HEIGHT = 175;
+
 type ProfileTab = 'posts' | 'events';
 
 const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
@@ -54,6 +58,7 @@ const PROFILE_TABS: { key: ProfileTab; label: string }[] = [
 
 export default function ProfileScreen() {
   const profile = PLACEHOLDER_PROFILE;
+  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<ProfileTab>('posts');
   const posts =
     activeTab === 'events'
@@ -93,7 +98,7 @@ export default function ProfileScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.container}
-      contentInsetAdjustmentBehavior="automatic"
+      contentInsetAdjustmentBehavior="never"
     >
       <View style={styles.header}>
         {/* Hämta från databasen sen. Placeholder nu */}
@@ -103,10 +108,13 @@ export default function ProfileScreen() {
               ? { uri: profile.bannerUrl }
               : require('@/assets/images/banner_placeholder.png')
           }
-          style={styles.banner}
+          style={[styles.banner, { height: BANNER_HEIGHT + insets.top }]}
           resizeMode="cover"
         />
-        <Pressable style={styles.settingsButton} accessibilityLabel="Inställningar">
+        <Pressable
+          style={[styles.settingsButton, { top: insets.top + 8 }]}
+          accessibilityLabel="Inställningar"
+        >
           <Text style={styles.settingsIcon}></Text>
         </Pressable>
         <Pressable
@@ -191,14 +199,12 @@ const styles = StyleSheet.create({
   },
   banner: {
     width: '100%',
-    height: 175,
   },
   bannerPlaceholder: {
     backgroundColor: colors.jättevit,
   },
   settingsButton: {
     position: 'absolute',
-    top: 48,
     right: 24,
   },
   settingsIcon: {

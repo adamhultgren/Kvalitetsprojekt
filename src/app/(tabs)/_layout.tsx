@@ -14,7 +14,8 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>Flöde</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="profile">
+      {/* The profile banner should extend under the status bar, so insets are handled in the screen */}
+      <NativeTabs.Trigger name="profile" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Icon sf="person.fill" />
         <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
