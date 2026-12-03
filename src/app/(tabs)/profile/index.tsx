@@ -1,18 +1,18 @@
-import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState, useEffect } from 'react';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
+import { changeAvatar } from '@/services/avatar';
+import { getAvatarUrl, getInterests, getName } from '@/services/profile';
+import { supabase } from '@/services/supabase';
 import type { Post } from '@/types/posts';
 import type { Profile } from '@/types/profile';
 
 // Placeholder. Ersätt med funktion som hämtar från databasen sen
-const PLACEHOLDER_PROFILE: Profile = {
-  name: 'Namn Efternamn',
+const PLACEHOLDER_PROFILE: Omit<Profile, 'name' | 'interests' | 'avatarUrl'> = {
   bio: ['Min bio, android användare osv..'],
-  interests: ['Intresse 1', 'Intresse 2', 'Intresse 3'],
-  avatarUrl: null,
   bannerUrl: null,
 };
 
@@ -59,6 +59,35 @@ export default function ProfileScreen() {
     activeTab === 'events'
       ? PLACEHOLDER_POSTS.filter((post) => post.type === 'event')
       : PLACEHOLDER_POSTS;
+  const [userId, setUserId] = useState<string | null>(null);
+  const [name, setName] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [interests, setInterests] = useState<string[]>([]);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserId(session?.user.id ?? null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    getAvatarUrl(userId).then(setAvatarUrl).catch(console.error);
+    getInterests(userId).then(setInterests).catch(console.error);
+    getName(userId).then(setName).catch(console.error);
+  }, [userId]);
+
+  const handleChangeAvatar = async () => {
+    try {
+      const url = await changeAvatar();
+      if (url) setAvatarUrl(url);
+    } catch (error) {
+      console.error(error);
+      Alert.alert('Det gick inte att byta bild');
+    }
+  };
 
   return (
     <ScrollView
@@ -80,17 +109,16 @@ export default function ProfileScreen() {
         <Pressable style={styles.settingsButton} accessibilityLabel="Inställningar">
           <Text style={styles.settingsIcon}></Text>
         </Pressable>
-        {/* Hämta från databasen sen. Placeholder nu */}
-        <Image
-          source={
-            profile.avatarUrl ? { uri: profile.avatarUrl } : require('@/assets/images/avatar.png')
-          }
-          style={styles.avatar}
-          resizeMode="cover"
-        />
+        <Pressable
+          style={[styles.avatar, styles.avatarPlaceholder]}
+          onPress={handleChangeAvatar}
+          accessibilityLabel="Byt profilbild"
+        >
+          {avatarUrl && <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />}
+        </Pressable>
       </View>
       <View style={styles.infoSection}>
-        <Text style={styles.name}>{profile.name}</Text>
+        <Text style={styles.name}>{name}</Text>
 
         <View style={styles.bio}>
           {profile.bio.map((line) => (
@@ -102,7 +130,7 @@ export default function ProfileScreen() {
 
         <Text style={styles.interestsTitle}>Intressen</Text>
         <View style={styles.chipRow}>
-          {profile.interests.map((interest) => (
+          {interests.map((interest) => (
             <View key={interest} style={styles.chip}>
               <Text style={styles.chipText}>{interest}</Text>
             </View>
@@ -185,6 +213,11 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     borderWidth: 3,
     borderColor: colors.jättevit,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 60,
   },
   avatarPlaceholder: {
     backgroundColor: colors.bakgrundsgrå,
