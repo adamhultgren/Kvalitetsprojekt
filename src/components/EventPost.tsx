@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { PostHeader } from '@/components/PostHeader';
 import { colors } from '@/constants/colors';
@@ -12,6 +12,8 @@ export function EventCard({ post }: Props) {
   return (
     <View style={styles.card}>
       <PostHeader post={post} />
+      {post.image && <Image source={post.image} style={styles.image} resizeMode="cover" />}
+      <Text style={styles.title}>{post.title}</Text>
       <Text style={styles.text}>{post.text}</Text>
       <View style={styles.metaRow}>
         <Text style={styles.metaBold}>{post.eventDate}</Text>
@@ -28,9 +30,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     marginBottom: 12,
+    borderRadius: 15,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 8,
   },
   text: {
-    fontSize: 16,
+    fontSize: 14,
     marginTop: 8,
   },
   metaRow: {
@@ -43,5 +51,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: colors.supersvart,
+  },
+  image: {
+    width: '100%',
+    height: 350,
+    marginTop: 12,
   },
 });
