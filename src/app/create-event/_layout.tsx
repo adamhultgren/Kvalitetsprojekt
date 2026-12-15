@@ -6,8 +6,12 @@ export default function CreateEventLayout() {
   return (
     <EventDraftProvider>
       <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-        <Stack.Screen name="index" options={{ title: 'Välj bilder' }} />
-        <Stack.Screen name="details" options={{ title: 'Nytt event' }} />
+        {/* The two main steps draw their own top bar with glass buttons */}
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="details" options={{ headerShown: false }} />
+        <Stack.Screen name="organization" options={{ title: 'Organisation' }} />
+        <Stack.Screen name="location" options={{ title: 'Plats' }} />
+        <Stack.Screen name="interests" options={{ title: 'Intressen' }} />
       </Stack>
     </EventDraftProvider>
   );

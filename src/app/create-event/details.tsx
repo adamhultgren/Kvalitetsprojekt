@@ -1,57 +1,105 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import {
+  Alert,
+  Image,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { router } from 'expo-router';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { SymbolView } from 'expo-symbols';
 
+import { FormRow } from '@/components/FormRow';
+import { GlassButton } from '@/components/GlassButton';
+import { ModalTopBar } from '@/components/ModalTopBar';
 import { colors } from '@/constants/colors';
 import { useEventDraft } from '@/hooks/useEventDraft';
 import { getCurrentUser } from '@/services/account';
-import { createEvent, getMyOrganizations, type MyOrganization } from '@/services/events';
-import { getAllInterests, type Interest } from '@/services/profile';
+import { createEvent } from '@/services/events';
+import { getProfile } from '@/services/profile';
+import { formatClock, formatShortDate } from '@/utils/formatEventTime';
 
-// Step 2: title, description, time, place, organization and interests.
+type Author = {
+  id: string;
+  name: string | null;
+  avatarUrl: string | null;
+};
+
+type OpenPicker = 'date' | 'time' | null;
+
+// The next whole hour, used until the user picks a time.
+function nextWholeHour(): Date {
+  const date = new Date();
+  date.setHours(date.getHours() + 1, 0, 0, 0);
+  return date;
+}
+
+// Step 2: organization, date, time, place, interests, title and description.
 export default function EventDetailsScreen() {
   const { draft, updateDraft } = useEventDraft();
-  const [userId, setUserId] = useState<string | null>(null);
-  const [organizations, setOrganizations] = useState<MyOrganization[]>([]);
-  const [allInterests, setAllInterests] = useState<Interest[]>([]);
+  const [author, setAuthor] = useState<Author | null>(null);
+  const [openPicker, setOpenPicker] = useState<OpenPicker>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const startsAt = draft.startsAt ?? nextWholeHour();
 
   useEffect(() => {
     const load = async () => {
       const user = await getCurrentUser();
-      const [myOrganizations, interests] = await Promise.all([
-        getMyOrganizations(user.id),
-        getAllInterests(),
-      ]);
-      setOrganizations(myOrganizations);
-      setAllInterests(interests);
-      setUserId(user.id);
+      const profile = await getProfile(user.id);
+      setAuthor({ id: user.id, name: profile.name, avatarUrl: profile.avatarUrl });
     };
 
     load().catch((error) => {
       console.error(error);
-      Alert.alert('Det gick inte att hämta föreningar och intressen');
+      Alert.alert('Det gick inte att hämta din profil');
     });
   }, []);
 
-  const toggleInterest = (interestId: string) => {
-    updateDraft({
-      interestIds: draft.interestIds.includes(interestId)
-        ? draft.interestIds.filter((id) => id !== interestId)
-        : [...draft.interestIds, interestId],
-    });
+  // The date picker only changes the day and the time picker only the clock.
+  const setDate = (picked: Date) => {
+    const next = new Date(startsAt);
+    next.setFullYear(picked.getFullYear(), picked.getMonth(), picked.getDate());
+    updateDraft({ startsAt: next });
+  };
+
+  const setTime = (picked: Date) => {
+    const next = new Date(startsAt);
+    next.setHours(picked.getHours(), picked.getMinutes(), 0, 0);
+    updateDraft({ startsAt: next });
+  };
+
+  // iOS shows the picker inside the row, Android opens a system dialog.
+  const togglePicker = (picker: 'date' | 'time') => {
+    if (!draft.startsAt) updateDraft({ startsAt });
+
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: startsAt,
+        mode: picker,
+        is24Hour: true,
+        minimumDate: picker === 'date' ? new Date() : undefined,
+        onValueChange: (_event, picked) => (picker === 'date' ? setDate(picked) : setTime(picked)),
+      });
+      return;
+    }
+    setOpenPicker((current) => (current === picker ? null : picker));
   };
 
   const handlePublish = async () => {
-    if (!userId) return;
+    if (!author) return;
     if (!draft.title.trim() || !draft.organizationId || !draft.startsAt) {
-      Alert.alert('Fyll i titel, förening och starttid');
+      Alert.alert('Nästan klart', 'Fyll i titel, organisation, datum och tid.');
       return;
     }
 
     setIsSaving(true);
     try {
-      await createEvent(userId, draft);
+      await createEvent(author.id, draft);
       router.dismissTo('/feed');
     } catch (error) {
       console.error(error);
@@ -61,78 +109,125 @@ export default function EventDetailsScreen() {
     }
   };
 
-  const isDisabled = !userId || isSaving;
-
   return (
-    <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Pressable style={styles.headerButton} onPress={handlePublish} disabled={isDisabled}>
-              <Text style={[styles.headerText, isDisabled && styles.disabled]}>Publicera</Text>
-            </Pressable>
-          ),
-        }}
+    <View style={styles.screen}>
+      <ModalTopBar
+        left={<GlassButton label="Tillbaka" onPress={() => router.back()} />}
+        right={
+          <GlassButton
+            label={isSaving ? 'Delar…' : 'Dela'}
+            onPress={handlePublish}
+            disabled={!author || isSaving}
+          />
+        }
       />
       <ScrollView
-        style={styles.screen}
         contentContainerStyle={styles.container}
-        contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.card}>
-          <TextInput
-            style={styles.input}
-            placeholder="Titel"
-            value={draft.title}
-            onChangeText={(title) => updateDraft({ title })}
+        <Text style={styles.title}>Nytt event</Text>
+
+        <View style={styles.author}>
+          {author?.avatarUrl ? (
+            <Image source={{ uri: author.avatarUrl }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              <SymbolView
+                name={{ ios: 'person.fill', android: 'person', web: 'person' }}
+                size={22}
+                tintColor={colors.pilgrå}
+              />
+            </View>
+          )}
+          <Text style={styles.authorName}>{author?.name ?? ''}</Text>
+        </View>
+
+        {draft.image && <Image source={{ uri: draft.image.uri }} style={styles.image} />}
+
+        <View style={styles.rows}>
+          <FormRow
+            icon={{ ios: 'person.2', android: 'group', web: 'group' }}
+            label="Organisation"
+            value={draft.organizationName ?? '…'}
+            showChevron
+            onPress={() => router.push('/create-event/organization')}
           />
-          <TextInput
-            style={[styles.input, styles.separator]}
-            placeholder="Beskrivning"
-            multiline
-            value={draft.description}
-            onChangeText={(description) => updateDraft({ description })}
+          <FormRow
+            icon={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
+            label="Datum"
+            value={draft.startsAt ? formatShortDate(draft.startsAt) : 'Välj'}
+            isActive={openPicker === 'date'}
+            onPress={() => togglePicker('date')}
+          >
+            {openPicker === 'date' && (
+              <DateTimePicker
+                value={startsAt}
+                mode="date"
+                display="inline"
+                locale="sv-SE"
+                accentColor={colors.apples_tråkiga_standardblå}
+                minimumDate={new Date()}
+                onValueChange={(_event, picked) => setDate(picked)}
+                style={styles.picker}
+              />
+            )}
+          </FormRow>
+          <FormRow
+            icon={{ ios: 'clock', android: 'schedule', web: 'schedule' }}
+            label="Tid"
+            value={draft.startsAt ? formatClock(draft.startsAt) : 'Välj'}
+            isActive={openPicker === 'time'}
+            onPress={() => togglePicker('time')}
+          >
+            {openPicker === 'time' && (
+              <DateTimePicker
+                value={startsAt}
+                mode="time"
+                display="spinner"
+                locale="sv-SE"
+                minuteInterval={5}
+                onValueChange={(_event, picked) => setTime(picked)}
+                style={styles.picker}
+              />
+            )}
+          </FormRow>
+          <FormRow
+            icon={{ ios: 'mappin', android: 'location_on', web: 'location_on' }}
+            label="Plats"
+            value={draft.location || '…'}
+            showChevron
+            onPress={() => router.push('/create-event/location')}
           />
-          <TextInput
-            style={[styles.input, styles.separator]}
-            placeholder="Plats"
-            value={draft.location}
-            onChangeText={(location) => updateDraft({ location })}
+          <FormRow
+            icon={{ ios: 'tag', android: 'sell', web: 'sell' }}
+            label="Intressen"
+            value={draft.interestIds.length > 0 ? `${draft.interestIds.length} valda` : '…'}
+            showChevron
+            onPress={() => router.push('/create-event/interests')}
           />
         </View>
 
-        {/* TODO: date and time pickers for startsAt and endsAt, plus maxAttendees */}
+        <Text style={styles.sectionTitle}>Lägg till titel</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Titel..."
+          placeholderTextColor={colors.inaktivText}
+          value={draft.title}
+          onChangeText={(title) => updateDraft({ title })}
+        />
 
-        <Text style={styles.sectionTitle}>Förening</Text>
-        <View style={styles.card}>
-          {organizations.map((organization, index) => (
-            <Pressable
-              key={organization.id}
-              style={[styles.row, index > 0 && styles.separator]}
-              onPress={() => updateDraft({ organizationId: organization.id })}
-            >
-              <Text style={styles.rowText}>{organization.name}</Text>
-              {draft.organizationId === organization.id && <Text style={styles.headerText}>✓</Text>}
-            </Pressable>
-          ))}
-        </View>
-
-        <Text style={styles.sectionTitle}>Intressen</Text>
-        <View style={styles.card}>
-          {allInterests.map((interest, index) => (
-            <Pressable
-              key={interest.id}
-              style={[styles.row, index > 0 && styles.separator]}
-              onPress={() => toggleInterest(interest.id)}
-            >
-              <Text style={styles.rowText}>{interest.name}</Text>
-              {draft.interestIds.includes(interest.id) && <Text style={styles.headerText}>✓</Text>}
-            </Pressable>
-          ))}
-        </View>
+        <Text style={styles.sectionTitle}>Lägg till beskrivning</Text>
+        <TextInput
+          style={[styles.input, styles.description]}
+          placeholder="Beskrivning..."
+          placeholderTextColor={colors.inaktivText}
+          multiline
+          value={draft.description}
+          onChangeText={(description) => updateDraft({ description })}
+        />
       </ScrollView>
-    </>
+    </View>
   );
 }
 
@@ -142,50 +237,68 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ljusbakgrund,
   },
   container: {
-    padding: 24,
-    paddingBottom: 120,
-    gap: 12,
+    paddingHorizontal: 20,
+    paddingBottom: 60,
   },
-  headerButton: {
-    paddingHorizontal: 8,
-  },
-  headerText: {
-    fontSize: 17,
+  title: {
+    fontSize: 20,
     fontWeight: '600',
-    color: colors.apples_tråkiga_standardblå,
+    textAlign: 'center',
+    color: colors.supersvart,
   },
-  disabled: {
-    opacity: 0.4,
+  author: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 12,
   },
-  card: {
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  avatarFallback: {
+    backgroundColor: colors.chipgrå,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  authorName: {
+    fontSize: 15,
+    color: colors.supersvart,
+  },
+  image: {
+    width: 150,
+    height: 150,
+    alignSelf: 'center',
+    marginTop: 16,
+    backgroundColor: colors.bakgrundsgrå,
+  },
+  rows: {
+    gap: 10,
+    marginTop: 24,
+  },
+  picker: {
+    alignSelf: 'center',
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: colors.supersvart,
+    marginTop: 20,
+    marginBottom: 8,
+  },
+  input: {
     backgroundColor: colors.jättevit,
     borderRadius: 26,
     borderCurve: 'continuous',
     paddingHorizontal: 20,
-  },
-  input: {
-    minHeight: 52,
-    fontSize: 17,
-    color: colors.supersvart,
-  },
-  sectionTitle: {
+    paddingVertical: 14,
     fontSize: 15,
-    fontWeight: '600',
-    color: colors.supersvart,
-    marginTop: 12,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: 52,
-  },
-  rowText: {
-    fontSize: 17,
     color: colors.supersvart,
   },
-  separator: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.pilgrå,
+  description: {
+    minHeight: 150,
+    paddingTop: 16,
+    textAlignVertical: 'top',
   },
 });
