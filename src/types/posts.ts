@@ -7,6 +7,10 @@ export type PostBase = {
   organizationName: string;
   authorAvatarUrl: string | null;
   text: string;
+  authorId?: string;
+  organizationId?: string;
+  likeCount?: number;
+  shareCount?: number;
 };
 
 export type TextPost = PostBase & {
@@ -25,6 +29,10 @@ export type EventPost = PostBase & {
   eventDate: string;
   location: string;
   image?: ImageSourcePropType;
+  startsAt?: string;
+  endsAt?: string;
+  cancelledAt?: string;
+  interests?: string[];
 };
 
 export type Post = TextPost | PicturePost | EventPost;
