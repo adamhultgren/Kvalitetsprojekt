@@ -31,3 +31,28 @@ export function formatEventTime(startsAt: string, endsAt?: string | null): strin
   if (!end || Number.isNaN(end.getTime())) return clock(start);
   return `${clock(start)} - ${clock(end)}`;
 }
+
+const SHORT_MONTHS = [
+  'jan.',
+  'feb.',
+  'mars',
+  'apr.',
+  'maj',
+  'juni',
+  'juli',
+  'aug.',
+  'sep.',
+  'okt.',
+  'nov.',
+  'dec.',
+];
+
+/** "11 dec. 2026", like the iOS Calendar app (local time) */
+export function formatShortDate(date: Date): string {
+  return `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** "15:00" (local time) */
+export function formatClock(date: Date): string {
+  return clock(date);
+}
