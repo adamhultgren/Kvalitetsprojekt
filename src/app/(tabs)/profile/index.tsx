@@ -37,6 +37,7 @@ const PLACEHOLDER_POSTS: Post[] = [
   {
     id: '2',
     type: 'event',
+    title: 'Ensam!',
     authorName: 'Namn Efternamn',
     organizationName: 'Ensamhetsföreningen',
     authorAvatarUrl: null,
@@ -44,7 +45,7 @@ const PLACEHOLDER_POSTS: Post[] = [
     publishedAt: minutesAgo(3 * 24 * 60),
     time: '12:00 - 16:00',
     eventDate: '12 Januari',
-    location: 'Plats',
+    location: 'MIT-Balkongen',
   },
 ];
 
@@ -121,7 +122,7 @@ export default function ProfileScreen() {
 
         {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
 
-        <Text style={styles.interestsTitle}>Intressen</Text>
+        {/* <Text style={styles.interestsTitle}>Intressen</Text> */}
         <View style={styles.chipRow}>
           {interests.map((interest) => (
             <View key={interest} style={styles.chip}>
@@ -131,15 +132,17 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.buttonRow}>
-          <Pressable style={styles.contactButton}>
+          {/* <Pressable style={styles.contactButton}>
             <Text style={styles.contactButtonText}>Skapa kontakt</Text>
-          </Pressable>
+          </Pressable> */}
+
           <Pressable style={styles.contactButton} onPress={() => router.push('/profile/edit')}>
             <Text style={styles.contactButtonText}>Redigera</Text>
           </Pressable>
         </View>
       </View>
       <View style={styles.divider} />
+
       <View style={styles.tabHeader}>
         <View style={styles.tabRow}>
           {PROFILE_TABS.map((tab) => {
@@ -170,7 +173,7 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
       {posts.map((post) => (
-        <PostRenderer key={post.id} post={post} />
+        <PostRenderer key={post.id} post={post} rounded={false} />
       ))}
     </ScrollView>
   );
@@ -222,64 +225,77 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   name: {
-    fontSize: 28,
+    fontSize: 20,
     fontWeight: '700',
+    color: '#2C2C2C',
   },
   bio: {
-    fontSize: 16,
+    fontSize: 15,
     marginTop: 8,
+    color: '#2C2C2C',
   },
-  interestsTitle: {
-    fontSize: 18,
-    textDecorationLine: 'underline',
-    marginTop: 20,
-  },
+  //Används inte just nu, tog bort
+  //   interestsTitle: {
+  //     fontSize: 18,
+  //     textDecorationLine: 'underline',
+  //     marginTop: 20,
+  //   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    marginTop: 8,
+    marginTop: 15,
+    marginBottom: 10,
   },
   chip: {
-    backgroundColor: colors.bakgrundsgrå,
-    borderRadius: 16,
+    backgroundColor: colors.chipgrå,
+    borderRadius: 20,
     paddingHorizontal: 20,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
   chipText: {
-    fontSize: 18,
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#676767',
+    fontFamily: 'SF Pro Text',
   },
   buttonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 10,
   },
+  // Detta är också redigera-knappen
   contactButton: {
     alignSelf: 'flex-start',
     backgroundColor: colors.accentfärg,
     borderRadius: 24,
-    paddingHorizontal: 28,
-    paddingVertical: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
     marginTop: 20,
   },
   contactButtonText: {
-    fontSize: 20,
+    fontSize: 16,
     color: colors.jättevit,
+    fontWeight: '700',
   },
   divider: {
-    height: 24,
+    height: 7,
   },
   tabHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: colors.jättevit,
-    paddingHorizontal: 24,
+    paddingLeft: 24,
+    paddingRight: 10,
     paddingTop: 16,
+    boxShadow: '0 4px 6px -4px rgba(0, 0, 0, 0.08)',
+    zIndex: 1,
   },
   tabRow: {
     flexDirection: 'row',
-    gap: 24,
+    gap: 10,
+    alignSelf: 'flex-end',
   },
   tab: {
     paddingHorizontal: 8,
@@ -292,7 +308,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.accentfärg,
   },
   tabTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
     color: colors.inaktivText,
   },
@@ -305,12 +321,13 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: colors.accentfärg,
     borderRadius: 20,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: 6,
   },
   filterText: {
-    fontSize: 16,
+    fontSize: 15,
+    fontWeight: '500',
     color: colors.jättevit,
   },
 });
