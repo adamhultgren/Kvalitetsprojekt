@@ -1,4 +1,6 @@
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, Pressable, StyleSheet } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
 import type { Post } from '@/types/posts';
@@ -48,14 +50,33 @@ const PLACEHOLDER_POSTS: Post[] = [
 export default function FeedScreen() {
   const posts = PLACEHOLDER_POSTS;
   return (
-    <FlatList
-      data={posts}
-      keyExtractor={(post) => post.id}
-      renderItem={({ item }) => <PostRenderer post={item} />}
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      contentInsetAdjustmentBehavior="automatic"
-    />
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              style={styles.headerButton}
+              onPress={() => router.push('/create-event')}
+              accessibilityLabel="Skapa event"
+            >
+              <SymbolView
+                name={{ ios: 'plus', android: 'add', web: 'add' }}
+                size={22}
+                tintColor={colors.apples_tråkiga_standardblå}
+              />
+            </Pressable>
+          ),
+        }}
+      />
+      <FlatList
+        data={posts}
+        keyExtractor={(post) => post.id}
+        renderItem={({ item }) => <PostRenderer post={item} />}
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        contentInsetAdjustmentBehavior="automatic"
+      />
+    </>
   );
 }
 
@@ -66,5 +87,8 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 12,
+  },
+  headerButton: {
+    paddingHorizontal: 8,
   },
 });
