@@ -1,54 +1,13 @@
-import { FlatList, Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { PostRenderer } from '@/components/PostRenderer';
 import { colors } from '@/constants/colors';
-import type { Post } from '@/types/posts';
-
-// Placeholder för att kunna testa tidsstämplarna. Tas bort när vi hämtar från databasen
-const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
-
-const PLACEHOLDER_POSTS: Post[] = [
-  {
-    id: '1',
-    type: 'text',
-    authorName: 'Namn Efternamn',
-    organizationName: 'Ensamhetsföreningen',
-    authorAvatarUrl: null,
-    text: 'Jag vill ha sällskap, kom och säg hej',
-    publishedAt: minutesAgo(5),
-  },
-  {
-    id: '2',
-    type: 'event',
-    authorName: 'Adam Hultgren',
-    organizationName: 'Ensamhetsföreningen',
-    authorAvatarUrl: null,
-    title: 'Kolmårdens djurpark',
-    text: 'Är på bussen på väg till kolmårdens djurpark',
-    publishedAt: minutesAgo(3 * 24 * 60),
-    time: '12:00 - 16:00',
-    eventDate: '12 Januari',
-    location: 'Bussen',
-  },
-  {
-    id: '3',
-    type: 'event',
-    authorName: 'Karolina Utsi',
-    organizationName: 'Ingenjörer utan gränser',
-    authorAvatarUrl: null,
-    title: 'Slay or no?',
-    text: 'Vad tycker ni om detta?',
-    time: '12:00 - 16:00',
-    eventDate: '12 Januari',
-    location: 'Biblioteket',
-    image: require('@/assets/images/banner_placeholder.png'),
-    publishedAt: minutesAgo(10),
-  },
-];
+import { useFeedPosts } from '@/hooks/useFeedPosts';
 
 export default function FeedScreen() {
-  const posts = PLACEHOLDER_POSTS;
+  const { posts, loading, refreshing, error, refresh } = useFeedPosts();
+
   return (
     <>
       <Stack.Screen
@@ -75,6 +34,15 @@ export default function FeedScreen() {
         style={styles.screen}
         contentContainerStyle={styles.container}
         contentInsetAdjustmentBehavior="automatic"
+        refreshing={refreshing}
+        onRefresh={refresh}
+        ListEmptyComponent={
+          loading ? (
+            <ActivityIndicator style={styles.status} />
+          ) : (
+            <Text style={styles.status}>{error ?? 'Inga inlägg ännu'}</Text>
+          )
+        }
       />
     </>
   );
@@ -87,6 +55,11 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 12,
+  },
+  status: {
+    marginTop: 48,
+    textAlign: 'center',
+    color: colors.supersvart,
   },
   headerButton: {
     paddingHorizontal: 8,

@@ -44,6 +44,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck",
+    "seed": "node --env-file=.env.local scripts/seed.mjs",
     "prepare": "husky",
     "new": "node scripts/git.mjs new",
     "save": "node scripts/git.mjs save",
