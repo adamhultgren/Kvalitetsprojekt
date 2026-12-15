@@ -1,4 +1,5 @@
 import { File } from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
 
 import { supabase } from '@/services/supabase';
 import type { DraftImage, EventDraft } from '@/types/events';
@@ -23,11 +24,26 @@ export async function getMyOrganizations(userId: string): Promise<MyOrganization
   return data.map(({ id, name }) => ({ id, name }));
 }
 
-// Uploads one picked image and returns its public URL.
+// Opens the phone's image library, same as when changing profile picture.
+// Returns null if the user cancels.
+export async function pickEventImage(): Promise<DraftImage | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 0.7,
+    allowsEditing: true,
+    aspect: [1, 1],
+  });
+  if (result.canceled) return null;
+
+  const asset = result.assets[0];
+  return { uri: asset.uri, mimeType: asset.mimeType ?? null };
+}
+
+// Uploads the picked image and returns its public URL.
 export async function uploadEventImage(userId: string, image: DraftImage): Promise<string> {
   const contentType = image.mimeType ?? 'image/jpeg';
   const extension = contentType.split('/')[1];
-  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+  const path = `${userId}/${Date.now()}.${extension}`;
 
   const body = await new File(image.uri).arrayBuffer();
   const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, body, { contentType });
@@ -42,7 +58,7 @@ export async function createEvent(userId: string, draft: EventDraft): Promise<st
   if (!draft.organizationId) throw new Error('No organization selected');
   if (!draft.startsAt) throw new Error('No start time selected');
 
-  const imageUrls = await Promise.all(draft.images.map((image) => uploadEventImage(userId, image)));
+  const imageUrl = draft.image ? await uploadEventImage(userId, draft.image) : null;
 
   const { data: post, error: postError } = await supabase
     .from('posts')
@@ -68,10 +84,10 @@ export async function createEvent(userId: string, draft: EventDraft): Promise<st
     });
     if (eventError) throw eventError;
 
-    if (imageUrls.length > 0) {
+    if (imageUrl) {
       const { error } = await supabase
         .from('post_images')
-        .insert(imageUrls.map((url, position) => ({ post_id: post.id, url, position })));
+        .insert({ post_id: post.id, url: imageUrl, position: 0 });
       if (error) throw error;
     }
 

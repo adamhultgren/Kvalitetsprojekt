@@ -6,7 +6,7 @@ export type DraftImage = {
 
 // Everything the user fills in while creating an event, shared between the steps.
 export type EventDraft = {
-  images: DraftImage[];
+  image: DraftImage | null;
   title: string;
   description: string;
   location: string;
@@ -14,11 +14,13 @@ export type EventDraft = {
   endsAt: Date | null;
   maxAttendees: number | null;
   organizationId: string | null;
+  // Only used to show the chosen organization, not saved separately.
+  organizationName: string | null;
   interestIds: string[];
 };
 
 export const emptyEventDraft: EventDraft = {
-  images: [],
+  image: null,
   title: '',
   description: '',
   location: '',
@@ -26,5 +28,6 @@ export const emptyEventDraft: EventDraft = {
   endsAt: null,
   maxAttendees: null,
   organizationId: null,
+  organizationName: null,
   interestIds: [],
 };
