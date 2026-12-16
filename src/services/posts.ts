@@ -49,6 +49,8 @@ function toPost(row: PostRow): Post {
     shareCount: row.share_count,
   };
 
+  const images = [...row.post_images].sort((a, b) => a.position - b.position);
+
   const event = Array.isArray(row.events) ? row.events[0] : row.events;
   if (event) {
     return {
@@ -62,10 +64,10 @@ function toPost(row: PostRow): Post {
       endsAt: event.ends_at ?? undefined,
       cancelledAt: event.cancelled_at ?? undefined,
       interests: event.event_interests.flatMap((ei) => (ei.interests ? [ei.interests.name] : [])),
+      image: images.length > 0 ? { uri: images[0].url } : undefined,
     };
   }
 
-  const images = [...row.post_images].sort((a, b) => a.position - b.position);
   if (images.length > 0) {
     return { ...base, type: 'picture', imageUrl: images[0].url };
   }

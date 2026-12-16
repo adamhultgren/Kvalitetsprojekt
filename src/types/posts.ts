@@ -35,4 +35,14 @@ export type EventPost = PostBase & {
   interests?: string[];
 };
 
+export type NewEvent = {
+  title: string;
+  text: string;
+  imageUri: string;
+  startsAt: string;
+  location: string;
+  organizationId: string | null;
+  interests: string[];
+};
+
 export type Post = TextPost | PicturePost | EventPost;
