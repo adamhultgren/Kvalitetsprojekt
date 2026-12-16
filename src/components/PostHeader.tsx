@@ -34,6 +34,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingHorizontal: 16,
   },
   avatar: {
     width: 40,
@@ -47,15 +48,15 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   authorName: {
-    fontSize: 18,
+    fontSize: 16,
   },
   publishedDate: {
-    fontSize: 16,
-    color: colors.supersvart,
+    fontSize: 15,
+    color: colors.litesvart,
     opacity: 0.6,
   },
   organizationName: {
-    fontSize: 14,
+    fontSize: 13,
     color: colors.apples_tråkiga_standardblå,
   },
 });

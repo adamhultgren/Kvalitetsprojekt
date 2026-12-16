@@ -6,11 +6,12 @@ import type { PicturePost } from '@/types/posts';
 
 type Props = {
   post: PicturePost;
+  rounded?: boolean;
 };
 
-export function PostWithPicture({ post }: Props) {
+export function PostWithPicture({ post, rounded = true }: Props) {
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, !rounded && styles.square]}>
       <PostHeader post={post} />
       <Text style={styles.text}>{post.text}</Text>
       <Image source={{ uri: post.imageUrl }} style={styles.image} resizeMode="cover" />
@@ -21,13 +22,18 @@ export function PostWithPicture({ post }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.jättevit,
-    paddingHorizontal: 16,
+    // paddingHorizontal: 16,
     paddingVertical: 16,
-    marginBottom: 12,
+    marginBottom: 7,
+  },
+  square: {
+    borderRadius: 0,
   },
   text: {
+    paddingHorizontal: 16,
     fontSize: 14,
     marginTop: 8,
+    color: colors.litesvart,
   },
   image: {
     width: '100%',
