@@ -25,6 +25,7 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 16,
     paddingVertical: 16,
     marginBottom: 7,
+    borderRadius: 15,
   },
   square: {
     borderRadius: 0,

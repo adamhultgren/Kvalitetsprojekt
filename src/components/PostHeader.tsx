@@ -48,15 +48,17 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   authorName: {
-    fontSize: 16,
+    fontSize: 15,
+    fontWeight: '500',
   },
   publishedDate: {
-    fontSize: 15,
+    fontSize: 14,
     color: colors.litesvart,
     opacity: 0.6,
   },
   organizationName: {
     fontSize: 13,
     color: colors.apples_tråkiga_standardblå,
+    fontWeight: '500',
   },
 });

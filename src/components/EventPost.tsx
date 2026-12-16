@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   },
   title: {
     paddingHorizontal: 16,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     marginTop: 8,
     color: colors.litesvart,

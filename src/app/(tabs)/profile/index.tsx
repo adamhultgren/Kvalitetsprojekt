@@ -118,6 +118,9 @@ export default function ProfileScreen() {
         </View>
       </View>
       <View style={styles.infoSection}>
+        <Pressable style={styles.contactButton} onPress={() => router.push('/profile/edit')}>
+          <Text style={styles.contactButtonText}>Redigera</Text>
+        </Pressable>
         <Text style={styles.name}>{profile.name}</Text>
 
         {profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
@@ -129,16 +132,6 @@ export default function ProfileScreen() {
               <Text style={styles.chipText}>{interest}</Text>
             </View>
           ))}
-        </View>
-
-        <View style={styles.buttonRow}>
-          {/* <Pressable style={styles.contactButton}>
-            <Text style={styles.contactButtonText}>Skapa kontakt</Text>
-          </Pressable> */}
-
-          <Pressable style={styles.contactButton} onPress={() => router.push('/profile/edit')}>
-            <Text style={styles.contactButtonText}>Redigera</Text>
-          </Pressable>
         </View>
       </View>
       <View style={styles.divider} />
@@ -199,6 +192,7 @@ const styles = StyleSheet.create({
   settingsButton: {
     position: 'absolute',
     right: 24,
+    top: 40,
   },
   avatar: {
     position: 'absolute',
@@ -243,7 +237,7 @@ const styles = StyleSheet.create({
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 8,
     marginTop: 15,
     marginBottom: 10,
   },
@@ -254,7 +248,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   chipText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '500',
     color: '#676767',
     fontFamily: 'SF Pro Text',
@@ -266,15 +260,16 @@ const styles = StyleSheet.create({
   },
   // Detta är också redigera-knappen
   contactButton: {
-    alignSelf: 'flex-start',
+    position: 'absolute',
+    top: 16,
+    right: 10,
     backgroundColor: colors.accentfärg,
     borderRadius: 24,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    marginTop: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   contactButtonText: {
-    fontSize: 16,
+    fontSize: 15,
     color: colors.jättevit,
     fontWeight: '700',
   },
@@ -288,7 +283,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.jättevit,
     paddingLeft: 24,
     paddingRight: 10,
-    paddingTop: 16,
+    paddingTop: 5,
     boxShadow: '0 4px 6px -4px rgba(0, 0, 0, 0.08)',
     zIndex: 1,
   },
@@ -299,7 +294,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     paddingHorizontal: 8,
-    paddingTop: 4,
+    paddingTop: 2,
     paddingBottom: 8,
     borderBottomWidth: 3,
     borderBottomColor: 'transparent',
@@ -308,7 +303,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.accentfärg,
   },
   tabTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: colors.inaktivText,
   },
@@ -318,7 +313,7 @@ const styles = StyleSheet.create({
   filterButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 1,
     backgroundColor: colors.accentfärg,
     borderRadius: 20,
     paddingHorizontal: 10,
@@ -327,7 +322,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontSize: 15,
-    fontWeight: '500',
+    fontWeight: '700',
     color: colors.jättevit,
   },
 });

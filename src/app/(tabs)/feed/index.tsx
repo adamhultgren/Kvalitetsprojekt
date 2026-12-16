@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bakgrundsgrå,
   },
   container: {
-    padding: 12,
+    padding: 8,
   },
   status: {
     marginTop: 48,
